@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>OHYO Calendar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        /* 整个页面背景 */
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                system-ui, sans-serif;
+            background: #f5ebe2;
+            text-align: center;
+        }
+
+        /* 全屏遮罩层（弹窗的灰色罩子） */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        #overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #overlay.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 弹窗本体 */
+        .modal {
+            background: #fff7ff;
+            border: 4px solid #c99cff;
+            /* 淡紫色粗边框 */
+            border-radius: 24px;
+            max-width: 420px;
+            width: 90%;
+            padding: 24px 22px 20px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+            text-align: left;
+            position: relative;
+        }
+
+        .modal-logo {
+            display: block;
+            height: 40px;
+            margin: 0 auto 12px;
+            object-fit: contain;
+        }
+
+        .modal h1 {
+            font-size: 20px;
+            margin: 0 0 8px;
+            text-align: center;
+        }
+
+        .modal p {
+            margin: 4px 0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .modal strong {
+            font-weight: 600;
+        }
+
+        #okBtn {
+            margin-top: 16px;
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 0;
+            font-size: 15px;
+            font-weight: 600;
+            background: #c99cff;
+            color: #201326;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease,
+                background 0.1s ease;
+        }
+
+        #okBtn:hover {
+            background: #b788ff;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* 日历区域（弹窗消失后显示） */
+        #calendar {
+            max-width: 900px;
+            margin: 24px auto 40px;
+            display: none;
+            /* 初始隐藏，等弹窗关闭再显示 */
+        }
+
+        #calendar img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+            display: block;
+            margin: 0 auto 24px;
+        }
+
+        /* 下载按钮 */
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 32px;
+            border-radius: 999px;
+            background: #1f1f20;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 500;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease,
+                background 0.1s ease;
+        }
+
+        .download-btn:hover {
+            background: #2b2b2c;
+            transform: translateY(-1px);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 蓝色下划线箭头图标 */
+        .download-icon {
+            font-size: 22px;
+            color: #4d7dff;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* 手机适配 */
+        @media (max-width: 480px) {
+            .modal {
+                padding: 18px 16px 16px;
+                border-radius: 20px;
+            }
+
+            .modal h1 {
+                font-size: 18px;
+            }
+
+            .modal p {
+                font-size: 13px;
+            }
+
+            #calendar {
+                padding: 0 12px;
+            }
+
+            .download-btn {
+                width: 100%;
+                justify-content: center;
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+
+            .download-icon {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 弹窗遮罩 -->
+    <div id="overlay" class="show">
+        <div class="modal">
+            <!-- 店铺 Logo -->
+            <img src="OhyoLogo.png" alt="OHYO Logo" class="modal-logo" />
+
+            <h1>Special Offer</h1>
+            <p>
+                Show this calendar in-store to receive
+                <strong>4 free game tokens</strong>.
+            </p>
+            <p>
+                Valid from <strong>January 1</strong> to
+                <strong>January 31</strong>.
+            </p>
+
+            <button id="okBtn">OK</button>
+        </div>
+    </div>
+
+    <!-- 日历展示 & 下载 -->
+    <div id="calendar">
+        <img src="2026calender.png" alt="2026 Calendar" />
+
+        <!-- 下载按钮 + 蓝色箭头 -->
+        <a id="downloadBtn" class="download-btn" href="#" role="button">
+            <span id="downloadIcon" class="download-icon">⬇︎</span>
+            <span>Download this calendar</span>
+        </a>
+    </div>
+
+    <script>
+        // ---- 弹窗逻辑 ----
+        const okBtn = document.getElementById("okBtn");
+        const overlay = document.getElementById("overlay");
+        const calendar = document.getElementById("calendar");
+
+        function closeModalAndShowCalendar() {
+            // 淡出遮罩
+            overlay.classList.remove("show");
+            overlay.classList.add("hide");
+
+            // 动画结束后完全隐藏遮罩并显示日历
+            setTimeout(() => {
+                overlay.style.display = "none";
+                calendar.style.display = "block";
+            }, 400); // 与 CSS transition 时间一致
+        }
+
+        okBtn.addEventListener("click", closeModalAndShowCalendar);
+
+        // 可选：4 秒后自动关闭弹窗
+        // window.addEventListener("load", () => {
+        //   setTimeout(closeModalAndShowCalendar, 4000);
+        // });
+
+        // ---- 下载逻辑 ----
+        const downloadBtn = document.getElementById("downloadBtn");
+        const downloadIcon = document.getElementById("downloadIcon");
+
+        function downloadCalendar(e) {
+            e.preventDefault(); // 不跳转页面
+
+            const link = document.createElement("a");
+            link.href = "2026calender.png"; // 文件名要和实际完全一样
+            link.download = "2026calender.png";
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        downloadBtn.addEventListener("click", downloadCalendar);
+        downloadIcon.addEventListener("click", downloadCalendar);
+    </script>
+</body>
+
+</html>
